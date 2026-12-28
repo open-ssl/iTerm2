@@ -63,9 +63,9 @@ func buildEnv(extra map[string]string) []uint16 {
 	for k, v := range extra {
 		set(k, v)
 	}
-	set("TERM", "xterm-256color")
-	set("COLORTERM", "truecolor")
-	set("TERM_PROGRAM", "self_ide")
+	if _, ok := vals["TERM"]; !ok {
+		set("TERM", "xterm-256color")
+	}
 	var b []uint16
 	for _, u := range order {
 		s := strings.ReplaceAll(vals[u], "\x00", "")
@@ -150,6 +150,8 @@ func (m *Manager) Spawn(id, cwd string, cols, rows int, cfg Config) (name string
 	var si windows.StartupInfoEx
 	si.StartupInfo.Cb = uint32(unsafe.Sizeof(si))
 	si.ProcThreadAttributeList = attrs.List()
+	// Do not let the child inherit our own (possibly redirected) std handles: it must use the pseudo console.
+	si.StartupInfo.Flags |= windows.STARTF_USESTDHANDLES
 	var pi windows.ProcessInformation
 	flags := uint32(windows.EXTENDED_STARTUPINFO_PRESENT | windows.CREATE_UNICODE_ENVIRONMENT | windows.CREATE_SUSPENDED)
 	if err = windows.CreateProcess(app, cmdline, nil, nil, false, flags, &env[0], cwdp, &si.StartupInfo, &pi); err != nil {
