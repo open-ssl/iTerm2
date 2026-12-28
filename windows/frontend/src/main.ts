@@ -26,6 +26,7 @@ function handleKey(e: KeyboardEvent, paneId?: string): boolean {
   const r = resolveKey(keyTable, e)
   if (!r) return false
   e.preventDefault()
+  e.stopPropagation() // the terminal and the window both listen: run a binding once
   if (r.kind === 'app') dispatch(r.action, paneId)
   else if (r.kind === 'send') { const id = paneId ?? state.tabs[state.cur]?.active; if (id) void api.write(id, r.data) }
   return true
@@ -67,7 +68,7 @@ function makePane(id: string): Pane {
     if (pane.done) { dispatch('closePane', id); return false }
     if (handleKey(e, id)) return false
     const a = shortcut(e)
-    if (a) { e.preventDefault(); dispatch(a, id); return false }
+    if (a) { e.preventDefault(); e.stopPropagation(); dispatch(a, id); return false }
     return true
   })
   term.onData((d) => void api.write(id, d))
