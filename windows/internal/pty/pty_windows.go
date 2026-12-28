@@ -10,7 +10,6 @@ import (
 	"unsafe"
 
 	"golang.org/x/sys/windows"
-
 )
 
 // term is one ConPTY session: pseudo console, our ends of the two pipes,
