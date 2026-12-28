@@ -28,28 +28,23 @@ scrollback, "Use Bright Bold", "Minimum Contrast" and **all key mappings** (the 
 falls back to Cascadia Mono / Consolas.
 
 ## Same shortcuts as on the Mac
-iTerm2 key bindings are written for a Mac keyboard. Here the key next to the Space bar (Alt) plays the role of Cmd:
+iTerm2 key bindings are written for a Mac keyboard. Cmd becomes Ctrl and Option becomes Alt:
 
 | Mac (iTerm2) | Windows |
 | --- | --- |
-| Cmd | Alt |
-| Option | Ctrl |
+| Cmd | Ctrl |
+| Option | Alt |
 | Ctrl, Shift | Ctrl, Shift |
 
-So Cmd+T is Alt+T, Cmd+D is Alt+D, Cmd+Shift+D is Alt+Shift+D, Cmd+1..9 is Alt+1..9, Cmd+[ / ] is Alt+[ / ], Cmd+W is Alt+W,
-Cmd+K is Alt+K (clear), Cmd+C / V is Alt+C / V, Cmd+, is Alt+, and so on; your own bindings (for example Cmd+- and Cmd+= splits,
-Cmd+Left/Right line start/end, Cmd+U / Cmd+Backspace delete line, Ctrl+Tab next tab, Cmd+Shift+Left/Right move tab) work the same.
-Ctrl+C, Ctrl+D etc. stay plain terminal keys. If a binding lands on the same Windows keys as a plain Ctrl binding, the plain
-Ctrl binding wins. Prefer Cmd on Ctrl? Preferences -> "Cmd key acts as" -> Ctrl (Option then becomes Alt).
+So Cmd+T is Ctrl+T, Cmd+D is Ctrl+D, Cmd+Shift+D is Ctrl+Shift+D, Cmd+1..9 is Ctrl+1..9, Cmd+W is Ctrl+W, Cmd+K is Ctrl+K (clear),
+Cmd+C / V is Ctrl+C / V (Ctrl+C copies when text is selected, otherwise it sends ^C), Cmd+, is Ctrl+, and so on; your own bindings
+(Cmd+Left/Right line start/end, Cmd+Backspace delete line, Cmd+Shift+Left/Right move tab) map the same way. When a Cmd binding and a
+plain Ctrl key collide, the Cmd binding wins. With one tab the tab bar is hidden, like on the Mac.
 
 ## Highlighting and prompt
 PowerShell runs in readline mode (Ctrl+A/E line start/end, Ctrl+U/W kill, Ctrl+_ undo, Alt+B/F word moves) and shows the
 oh-my-zsh **robbyrussell** prompt: green/red arrow by exit status, cyan folder, `git:(branch)` and a yellow `✗` when the tree is dirty.
 Colors come from your ANSI palette. Set `"prompt": "plain"` in `%APPDATA%\iTerm2Win\profiles.json` to keep PowerShell's own prompt.
-
-## Extra shortcuts (always on)
-Ctrl+Shift+T new tab · Ctrl+Shift+W close pane · Ctrl+Shift+D / E split · Ctrl+Alt+Arrows move focus ·
-Ctrl+Tab next tab · Alt+1..9 tab · Ctrl+Shift+C/V copy/paste · Ctrl+Shift+F find · Ctrl+, preferences.
 
 ## Limits
 Profile import covers colors, font, cursor, transparency and scrollback; not triggers, key mappings or status bar.
