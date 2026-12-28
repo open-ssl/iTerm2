@@ -12,7 +12,7 @@ import type { Action } from './state'
 export interface KeyBinding { key: string; mods: string[]; action: number; text: string }
 export type CmdAs = 'alt' | 'ctrl'
 export type Resolved = { kind: 'app'; action: Action } | { kind: 'send'; data: string } | { kind: 'ignore' }
-export interface KeyEventLike { code: string; ctrlKey: boolean; altKey: boolean; shiftKey: boolean }
+export interface KeyEventLike { code: string; key?: string; ctrlKey: boolean; altKey: boolean; shiftKey: boolean }
 
 /** Windows modifier signature of an iTerm2 modifier set. */
 export function physicalMods(mods: string[], cmdAs: CmdAs): { ctrl: boolean; alt: boolean; shift: boolean } {
@@ -104,8 +104,24 @@ export function buildKeyTable(keys: KeyBinding[] | undefined, cmdAs: CmdAs): Key
   return t
 }
 
+const PUNCT: Record<string, string> = {
+  '-': 'Minus', '_': 'Minus', '=': 'Equal', '+': 'Equal', '[': 'BracketLeft', '{': 'BracketLeft', ']': 'BracketRight', '}': 'BracketRight',
+  ',': 'Comma', '<': 'Comma', '.': 'Period', '>': 'Period', '/': 'Slash', '?': 'Slash', ';': 'Semicolon', ':': 'Semicolon',
+  "'": 'Quote', '"': 'Quote', '`': 'Backquote', '~': 'Backquote', '\\': 'Backslash', '|': 'Backslash',
+}
+
+/** Physical key name. Synthetic keyboards (remote control, SendKeys) send no scan code, so `code` can be
+ *  empty; then the character in `key` is used instead. */
+export function codeOf(e: { code: string; key?: string }): string {
+  if (e.code && e.code !== 'Unidentified') return e.code
+  const k = e.key ?? ''
+  if (/^[a-z]$/i.test(k)) return 'Key' + k.toUpperCase()
+  if (/^[0-9]$/.test(k)) return 'Digit' + k
+  return PUNCT[k] ?? k
+}
+
 export function resolveKey(t: KeyTable, e: KeyEventLike): Resolved | null {
-  return t.get(sig({ ctrl: e.ctrlKey, alt: e.altKey, shift: e.shiftKey }, e.code)) ?? null
+  return t.get(sig({ ctrl: e.ctrlKey, alt: e.altKey, shift: e.shiftKey }, codeOf(e))) ?? null
 }
 
 export const getCmdAs = (): CmdAs => (globalThis.localStorage?.getItem('cmdAs') === 'ctrl' ? 'ctrl' : 'alt')

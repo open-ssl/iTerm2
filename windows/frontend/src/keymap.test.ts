@@ -63,6 +63,12 @@ describe('iTerm2 keymap on Windows', () => {
     expect(resolveKey(t, ev('ArrowLeft', { altKey: true }))).toEqual({ kind: 'send', data: '\x1bb' }) // Option -> Alt
   })
 
+  it('falls back to the typed character when the key has no scan code', () => {
+    const t = buildKeyTable([], 'alt')
+    expect(resolveKey(t, { code: '', key: 't', ctrlKey: false, altKey: true, shiftKey: false })).toEqual({ kind: 'app', action: 'newTab' })
+    expect(resolveKey(t, { code: '', key: 'D', ctrlKey: false, altKey: true, shiftKey: true })).toEqual({ kind: 'app', action: 'splitH' })
+  })
+
   it('decodes iTerm2 actions', () => {
     expect(fromITerm(11, '0x1B 0x08')).toEqual({ kind: 'send', data: '\x1b\b' })
     expect(fromITerm(10, '[1;2A')).toEqual({ kind: 'send', data: '\x1b[1;2A' })
