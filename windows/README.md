@@ -10,6 +10,13 @@ Windows 10 and 11, x64. No code signing.
 
 Copy `iTerm2-Setup.exe` to the Windows machine and run it (installs for the current user; downloads WebView2 if missing).
 
+## Build on Windows (PowerShell)
+Install Go, Node.js and pnpm (`npm i -g pnpm`); optional NSIS (`winget install NSIS.NSIS`) for an installer. Then, in this folder:
+
+    powershell -ExecutionPolicy Bypass -File .\build.ps1
+
+`make -C windows windows` is for the Mac/Linux shell only (it does not work in cmd/PowerShell).
+
 ## Move your setup
 1. Mac: `plutil -convert xml1 -o iterm2.plist ~/Library/Preferences/com.googlecode.iterm2.plist`
 2. Mac: copy `~/.zshrc ~/.zshenv ~/.zprofile ~/.p10k.zsh ~/.oh-my-zsh` into a folder `zsh-config`.
