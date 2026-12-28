@@ -1,0 +1,18 @@
+html,body{margin:0;height:100%;background:#1e1e1e;color:#ddd;font:12px -apple-system,"Segoe UI",sans-serif;overflow:hidden}
+body{display:flex;flex-direction:column}
+#tabs{display:flex;height:30px;background:#2b2b2b;border-bottom:1px solid #111;user-select:none}
+.tab{display:flex;align-items:center;gap:8px;padding:0 12px;min-width:120px;max-width:220px;border-right:1px solid #1a1a1a;color:#999;cursor:default}
+.tab.on{background:#1e1e1e;color:#eee}
+.tab .x{margin-left:auto;opacity:.5;cursor:pointer}.tab .x:hover{opacity:1}
+#add{padding:0 12px;display:flex;align-items:center;color:#999;cursor:pointer}
+#panes{flex:1;min-height:0;display:flex}
+.split{display:flex;flex:1;min-width:0;min-height:0}.split.v{flex-direction:row}.split.h{flex-direction:column}
+.div{flex:0 0 3px;background:#333}.split.v>.div{cursor:col-resize}.split.h>.div{cursor:row-resize}
+.pane{flex:1;min-width:0;min-height:0;position:relative;padding:4px;box-sizing:border-box}
+.pane.act{outline:1px solid #3a6ea5;outline-offset:-1px}
+.pane .xterm{height:100%}
+.xterm-viewport{background:transparent!important}
+#prefs{position:fixed;inset:40px 15%;background:#2b2b2b;border:1px solid #444;border-radius:6px;padding:16px;overflow:auto;z-index:10}
+#prefs input,#prefs select{background:#1e1e1e;color:#eee;border:1px solid #555;padding:3px 6px;margin:2px 0}
+#prefs button{background:#3a6ea5;color:#fff;border:0;padding:4px 10px;margin:4px 4px 4px 0;border-radius:3px}
+#prefs label{display:block;margin-top:8px;color:#aaa}
