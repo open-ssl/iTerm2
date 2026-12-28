@@ -142,7 +142,11 @@ function paint() {
   // Like iTerm2's "Hide tab bar when there is only one tab"; no pane frame when there is only one pane.
   document.body.classList.toggle('single', state.tabs.length <= 1)
   host.classList.toggle('multi', !!t && panesOf(t.root).length > 1)
-  if (t) host.append(renderNode(t.root))
+  if (t) {
+    const root = renderNode(t.root)
+    root.style.flex = ''
+    host.append(root)
+  }
   requestAnimationFrame(() => {
     if (!t) return
     for (const id of panesOf(t.root)) panes.get(id)?.fit.fit()
