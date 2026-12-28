@@ -45,7 +45,7 @@ func TestImportPlist(t *testing.T) {
 		t.Fatalf("err=%v n=%d", err, len(ps))
 	}
 	p := ps[0]
-	if p.ID != "G-1" || p.Name != "Dev" || p.FontFamily != "MesloLGS-NF-Regular" || p.FontSize != 13 {
+	if p.ID != "G-1" || p.Name != "Dev" || p.FontFamily != "MesloLGS-NF-Regular, Cascadia Mono, Consolas, monospace" || p.FontSize != 13 {
 		t.Errorf("basic: %+v", p)
 	}
 	c := p.Colors

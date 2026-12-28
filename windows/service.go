@@ -49,6 +49,15 @@ func (t *Terminal) Spawn(id, profileID string, cols, rows int) (err error) {
 	}()
 	p := t.profile(profileID)
 	prog, args := shell.Resolve(shell.Real(), p.Shell.Kind, p.Shell.Distro, p.Shell.Command)
+	if p.Shell.Command == "" && shell.IsPowerShell(prog) {
+		if dir, derr := profiles.Dir(); derr == nil {
+			if a, werr := shell.WriteInit(dir, p.Prompt); werr == nil {
+				args = a
+			} else {
+				log.Printf("prompt init: %v", werr)
+			}
+		}
+	}
 	_, err = t.m.Spawn(id, "", cols, rows, pty.Config{Shell: prog, Args: args, Env: map[string]string{
 		"TERM": "xterm-256color", "COLORTERM": "truecolor", "TERM_PROGRAM": "iTerm.app", "LC_TERMINAL": "iTerm2",
 	}})

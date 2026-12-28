@@ -58,7 +58,15 @@ export function focusNeighbor(s: State, delta: number): State {
   return { ...s, tabs: s.tabs.map((x, k) => (k === s.cur ? { ...x, active: next } : x)) }
 }
 
-export type Action = 'newTab' | 'closePane' | 'closeTab' | 'nextTab' | 'prevTab' | 'splitV' | 'splitH' | 'focusNext' | 'focusPrev' | 'prefs' | 'copy' | 'paste' | 'find' | `tab${number}`
+export function moveTab(s: State, delta: number): State {
+  const j = s.cur + delta
+  if (j < 0 || j >= s.tabs.length) return s
+  const tabs = [...s.tabs]
+  ;[tabs[s.cur], tabs[j]] = [tabs[j], tabs[s.cur]]
+  return { tabs, cur: j }
+}
+
+export type Action = 'newTab' | 'closePane' | 'closeTab' | 'nextTab' | 'prevTab' | 'splitV' | 'splitH' | 'focusNext' | 'focusPrev' | 'prefs' | 'copy' | 'paste' | 'find' | 'clear' | 'selectAll' | 'fontUp' | 'fontDown' | 'fontReset' | 'scrollHome' | 'scrollEnd' | 'lineUp' | 'lineDown' | 'pageUp' | 'pageDown' | 'moveTabLeft' | 'moveTabRight' | `tab${number}`
 
 export function shortcut(e: { ctrlKey: boolean; shiftKey: boolean; altKey: boolean; key: string }): Action | null {
   const k = e.key.length === 1 ? e.key.toLowerCase() : e.key

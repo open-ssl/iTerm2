@@ -69,6 +69,9 @@ func parseValue(d *xml.Decoder, start xml.StartElement) (*pval, error) {
 		if err := d.DecodeElement(&s, &start); err != nil {
 			return nil, err
 		}
+		if n := start.Name.Local; n == "true" || n == "false" {
+			s = n
+		}
 		return &pval{kind: "scalar", text: s}, nil
 	}
 }
@@ -158,6 +161,7 @@ func ImportPlist(path string) ([]Profile, error) {
 	if bm == nil || bm.kind != "array" {
 		return nil, fmt.Errorf("plist: key %q not found (binary plist? convert with plutil -convert xml1)", "New Bookmarks")
 	}
+	globalKeys := parseKeyMap(root.get("GlobalKeyMap"))
 	var out []Profile
 	for _, b := range bm.arr {
 		if b.kind != "dict" {
@@ -166,7 +170,8 @@ func ImportPlist(path string) ([]Profile, error) {
 		fam, size := splitFont(b.get("Normal Font").str())
 		p := Profile{
 			ID: b.get("Guid").str(), Name: b.get("Name").str(),
-			FontFamily: fam, FontSize: size,
+			FontFamily: fam + ", " + winFallback, FontSize: size,
+			Prompt: "robbyrussell", BrightBold: b.get("Use Bright Bold").str() == "true", MinContrast: b.get("Minimum Contrast").num(),
 			Transparency: b.get("Transparency").num(),
 			Blur:         int(math.Round(b.get("Blur Radius").num())),
 			CursorStyle:  cursorStyle(int(b.get("Cursor Type").num())),
@@ -177,6 +182,10 @@ func ImportPlist(path string) ([]Profile, error) {
 		p.Colors.Background = hexColor(b.get("Background Color"))
 		p.Colors.Cursor = hexColor(b.get("Cursor Color"))
 		p.Colors.Selection = hexColor(b.get("Selection Color"))
+		p.Colors.Bold = hexColor(b.get("Bold Color"))
+		p.Colors.SelectedText = hexColor(b.get("Selected Text Color"))
+		p.Colors.CursorText = hexColor(b.get("Cursor Text Color"))
+		p.Keys = mergeKeys(globalKeys, parseKeyMap(b.get("Keyboard Map")))
 		for i := 0; i < 16; i++ {
 			p.Colors.ANSI[i] = hexColor(b.get(fmt.Sprintf("Ansi %d Color", i)))
 		}

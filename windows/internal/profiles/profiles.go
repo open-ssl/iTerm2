@@ -10,11 +10,14 @@ import (
 )
 
 type Colors struct {
-	Foreground string     `json:"foreground"`
-	Background string     `json:"background"`
-	Cursor     string     `json:"cursor"`
-	Selection  string     `json:"selection"`
-	ANSI       [16]string `json:"ansi"`
+	Foreground   string     `json:"foreground"`
+	Background   string     `json:"background"`
+	Cursor       string     `json:"cursor"`
+	Selection    string     `json:"selection"`
+	Bold         string     `json:"bold"`
+	SelectedText string     `json:"selectedText"`
+	CursorText   string     `json:"cursorText"`
+	ANSI         [16]string `json:"ansi"`
 }
 
 type Shell struct {
@@ -34,9 +37,17 @@ type Profile struct {
 	CursorStyle  string  `json:"cursorStyle"`
 	Scrollback   int     `json:"scrollback"`
 	Shell        Shell   `json:"shell"`
+	// Prompt: "robbyrussell" (default, oh-my-zsh style PowerShell prompt) or "plain" (leave PowerShell's own prompt).
+	Prompt      string       `json:"prompt"`
+	BrightBold  bool         `json:"brightBold"`  // iTerm2 "Use Bright Bold"
+	MinContrast float64      `json:"minContrast"` // iTerm2 "Minimum Contrast", 0..1
+	Keys        []KeyBinding `json:"keys"`        // iTerm2 key mappings (profile + global)
 }
 
-const defaultFontStack = "MesloLGS NF, Menlo, Consolas, monospace"
+const defaultFontStack = "MesloLGS NF, Menlo, Cascadia Mono, Consolas, monospace"
+
+// winFallback is appended to imported mac fonts (Monaco, Menlo, SF Mono) that Windows does not have.
+const winFallback = "Cascadia Mono, Consolas, monospace"
 
 func defaultProfile() Profile {
 	return Profile{
@@ -46,8 +57,17 @@ func defaultProfile() Profile {
 			ANSI: [16]string{"#000000", "#c91b00", "#00c200", "#c7c400", "#0225c7", "#c930c7", "#00c5c7", "#c7c7c7",
 				"#686868", "#ff6e67", "#5ffa68", "#fffc67", "#6871ff", "#ff77ff", "#60fdff", "#ffffff"},
 		},
-		CursorStyle: "block", Scrollback: 10000, Shell: Shell{Kind: "powershell"},
+		CursorStyle: "block", Scrollback: 10000, Shell: Shell{Kind: "powershell"}, Prompt: "robbyrussell",
 	}
+}
+
+// Dir is the folder that holds profiles.json and the generated shell init script.
+func Dir() (string, error) {
+	p, err := storePath()
+	if err != nil {
+		return "", err
+	}
+	return filepath.Dir(p), nil
 }
 
 func storePath() (string, error) {
@@ -84,6 +104,9 @@ func Load() ([]Profile, error) {
 		return nil, err
 	}
 	for i := range out {
+		if out[i].Prompt == "" {
+			out[i].Prompt = "robbyrussell"
+		}
 		if out[i].Shell.Kind == "" || out[i].Shell.Kind == "wsl" {
 			out[i].Shell.Kind = "powershell"
 		}
