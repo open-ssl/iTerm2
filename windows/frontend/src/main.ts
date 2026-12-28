@@ -169,8 +169,8 @@ function showPrefs() {
   <label>Profile <select id="pf">${profiles.map((x, i) => `<option value="${i}">${x.name}</option>`).join('')}</select></label>
   <label>Font family <input id="ff" size="40" value="${p.fontFamily}"></label>
   <label>Font size <input id="fs" type="number" value="${p.fontSize}"></label>
-  <label>Shell <select id="sk">${['wsl', 'powershell', 'cmd'].map((k) => `<option ${p.shell.kind === k ? 'selected' : ''}>${k}</option>`).join('')}</select>
-  WSL distro <input id="sd" value="${p.shell.distro}"></label>
+  <label>Shell <select id="sk">${['powershell', 'cmd'].map((k) => `<option ${p.shell.kind === k ? 'selected' : ''}>${k}</option>`).join('')}</select>
+</label>
   <label>Import iTerm2 plist (XML, path) <input id="ip" size="50" placeholder="C:\\Users\\me\\iterm2.plist"><button id="imp">Import iTerm2 plist…</button></label>
   <button id="sv">Save</button><button id="cl">Close</button><div id="msg"></div>`
   const g = (i: string) => el.querySelector<HTMLInputElement>('#' + i)!
@@ -179,7 +179,6 @@ function showPrefs() {
     p.fontFamily = g('ff').value
     p.fontSize = Number(g('fs').value) || p.fontSize
     p.shell.kind = g('sk').value as Profile['shell']['kind']
-    p.shell.distro = g('sd').value
     await api.saveProfiles(profiles)
     panes.forEach((x) => { x.term.options.fontFamily = p.fontFamily; x.term.options.fontSize = p.fontSize; x.fit.fit() })
     el.hidden = true

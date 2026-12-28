@@ -5,7 +5,7 @@ import (
 	"testing"
 )
 
-func lk(have map[string]bool, distros []string) Lookup {
+func lk(have map[string]bool) Lookup {
 	return Lookup{
 		Path: func(n string) (string, error) {
 			if have[n] {
@@ -13,27 +13,33 @@ func lk(have map[string]bool, distros []string) Lookup {
 			}
 			return "", errors.New("no")
 		},
-		WSL: func(string) ([]string, error) { return distros, nil },
 		Env: func(string) string { return "" },
 	}
 }
 
-func TestWSLZsh(t *testing.T) {
-	p, a := Resolve(lk(map[string]bool{"wsl.exe": true}, []string{"Ubuntu"}), "wsl", "Ubuntu", "")
-	if p != "C:\\wsl.exe" || len(a) != 7 || a[0] != "-d" || a[len(a)-2] != "zsh" {
-		t.Fatal(p, a)
+func TestPowerShellDefault(t *testing.T) {
+	for _, k := range []string{"", "powershell", "wsl"} {
+		p, a := Resolve(lk(map[string]bool{"powershell.exe": true}), k, "", "")
+		if p != "C:\\powershell.exe" || len(a) != 1 {
+			t.Fatal(k, p, a)
+		}
 	}
 }
 
-func TestFallbackPowerShell(t *testing.T) {
-	p, _ := Resolve(lk(map[string]bool{"wsl.exe": true, "powershell.exe": true}, nil), "wsl", "", "")
-	if p != "C:\\powershell.exe" {
+func TestPwshPreferred(t *testing.T) {
+	if p, _ := Resolve(lk(map[string]bool{"pwsh.exe": true, "powershell.exe": true}), "powershell", "", ""); p != "C:\\pwsh.exe" {
+		t.Fatal(p)
+	}
+}
+
+func TestCmdKind(t *testing.T) {
+	if p, _ := Resolve(lk(map[string]bool{"powershell.exe": true}), "cmd", "", ""); p != "cmd.exe" {
 		t.Fatal(p)
 	}
 }
 
 func TestFallbackCmd(t *testing.T) {
-	if p, _ := Resolve(lk(nil, nil), "powershell", "", ""); p != "cmd.exe" {
+	if p, _ := Resolve(lk(nil), "powershell", "", ""); p != "cmd.exe" {
 		t.Fatal(p)
 	}
 }

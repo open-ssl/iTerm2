@@ -55,7 +55,7 @@ func TestImportPlist(t *testing.T) {
 	if c.ANSI[0] != "#0000ff" || c.ANSI[15] != "#ff3300" {
 		t.Errorf("ansi: %v", c.ANSI)
 	}
-	if p.CursorStyle != "bar" || p.Scrollback != 5000 || p.Transparency != 0.25 || p.Blur != 7 || p.Shell.Kind != "wsl" {
+	if p.CursorStyle != "bar" || p.Scrollback != 5000 || p.Transparency != 0.25 || p.Blur != 7 || p.Shell.Kind != "powershell" {
 		t.Errorf("misc: %+v", p)
 	}
 	if cursorStyle(0) != "underline" || cursorStyle(2) != "block" {
@@ -68,7 +68,7 @@ func TestRoundTrip(t *testing.T) {
 	t.Setenv("HOME", d)
 	t.Setenv("APPDATA", d)
 	def, err := Load()
-	if err != nil || len(def) != 1 || def[0].FontSize != 12 || def[0].Shell.Kind != "wsl" {
+	if err != nil || len(def) != 1 || def[0].FontSize != 12 || def[0].Shell.Kind != "powershell" {
 		t.Fatalf("default: %v %+v", err, def)
 	}
 	ps, _ := ImportPlist(fixture(t))

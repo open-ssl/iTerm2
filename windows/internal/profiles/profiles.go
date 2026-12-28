@@ -46,7 +46,7 @@ func defaultProfile() Profile {
 			ANSI: [16]string{"#000000", "#c91b00", "#00c200", "#c7c400", "#0225c7", "#c930c7", "#00c5c7", "#c7c7c7",
 				"#686868", "#ff6e67", "#5ffa68", "#fffc67", "#6871ff", "#ff77ff", "#60fdff", "#ffffff"},
 		},
-		CursorStyle: "block", Scrollback: 10000, Shell: Shell{Kind: "wsl"},
+		CursorStyle: "block", Scrollback: 10000, Shell: Shell{Kind: "powershell"},
 	}
 }
 
@@ -84,8 +84,8 @@ func Load() ([]Profile, error) {
 		return nil, err
 	}
 	for i := range out {
-		if out[i].Shell.Kind == "" {
-			out[i].Shell.Kind = "wsl"
+		if out[i].Shell.Kind == "" || out[i].Shell.Kind == "wsl" {
+			out[i].Shell.Kind = "powershell"
 		}
 	}
 	return out, nil

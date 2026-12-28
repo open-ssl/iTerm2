@@ -7,7 +7,7 @@ const call = <T>(m: string, ...a: unknown[]) => Call.ByName(`main.Terminal.${m}`
 const mockProfile: Profile = {
   id: 'default', name: 'Default', fontFamily: 'MesloLGS NF, Menlo, Consolas, monospace', fontSize: 12,
   colors: { foreground: '#c7c7c7', background: '#000000', cursor: '#c7c7c7', selection: '#c1deff', ansi: [] },
-  transparency: 0, blur: 0, cursorStyle: 'block', scrollback: 10000, shell: { kind: 'wsl', distro: '', command: '' },
+  transparency: 0, blur: 0, cursorStyle: 'block', scrollback: 10000, shell: { kind: 'powershell', distro: '', command: '' },
 }
 
 export const api = {

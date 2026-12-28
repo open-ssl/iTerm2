@@ -51,7 +51,6 @@ func (t *Terminal) Spawn(id, profileID string, cols, rows int) (err error) {
 	prog, args := shell.Resolve(shell.Real(), p.Shell.Kind, p.Shell.Distro, p.Shell.Command)
 	_, err = t.m.Spawn(id, "", cols, rows, pty.Config{Shell: prog, Args: args, Env: map[string]string{
 		"TERM": "xterm-256color", "COLORTERM": "truecolor", "TERM_PROGRAM": "iTerm.app", "LC_TERMINAL": "iTerm2",
-		"WSLENV": "TERM:COLORTERM:TERM_PROGRAM:LC_TERMINAL",
 	}})
 	if err != nil {
 		log.Printf("spawn %s: %v", id, err)

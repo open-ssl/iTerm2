@@ -171,7 +171,7 @@ func ImportPlist(path string) ([]Profile, error) {
 			Blur:         int(math.Round(b.get("Blur Radius").num())),
 			CursorStyle:  cursorStyle(int(b.get("Cursor Type").num())),
 			Scrollback:   int(b.get("Scrollback Lines").num()),
-			Shell:        Shell{Kind: "wsl"},
+			Shell:        Shell{Kind: "powershell"},
 		}
 		p.Colors.Foreground = hexColor(b.get("Foreground Color"))
 		p.Colors.Background = hexColor(b.get("Background Color"))

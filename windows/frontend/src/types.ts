@@ -8,5 +8,5 @@ export interface Profile {
   blur: number
   cursorStyle: 'block' | 'bar' | 'underline'
   scrollback: number
-  shell: { kind: 'wsl' | 'powershell' | 'cmd'; distro: string; command: string }
+  shell: { kind: 'powershell' | 'cmd'; distro: string; command: string }
 }
