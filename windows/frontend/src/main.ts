@@ -7,7 +7,7 @@ import { WebglAddon } from '@xterm/addon-webgl'
 import '@xterm/xterm/css/xterm.css'
 import { api } from './api'
 import type { Profile } from './types'
-import { buildKeyTable, getCmdAs, resolveKey, type KeyTable } from './keymap'
+import { buildKeyTable, resolveKey, type KeyTable } from './keymap'
 import { closePane, closeTab, focusNeighbor, goTab, moveTab, newTab, panesOf, shortcut, split, uid, type Action, type Node, type State } from './state'
 
 interface Pane { term: Terminal; fit: FitAddon; search: SearchAddon; el: HTMLElement; done: boolean }
@@ -18,8 +18,8 @@ const panes = new Map<string, Pane>()
 const ratios = new Map<string, number>()
 const $ = (id: string) => document.getElementById(id) as HTMLElement
 const profile = () => profiles[0]
-let keyTable: KeyTable = buildKeyTable([], getCmdAs())
-const rebuildKeys = () => { keyTable = buildKeyTable(profile()?.keys, getCmdAs()) }
+let keyTable: KeyTable = buildKeyTable([])
+const rebuildKeys = () => { keyTable = buildKeyTable(profile()?.keys) }
 
 // Runs a key binding. Returns true when the key was consumed (the terminal must not see it).
 function handleKey(e: KeyboardEvent, paneId?: string): boolean {
@@ -139,6 +139,9 @@ function paint() {
   const host = $('panes')
   host.replaceChildren()
   const t = state.tabs[state.cur]
+  // Like iTerm2's "Hide tab bar when there is only one tab"; no pane frame when there is only one pane.
+  document.body.classList.toggle('single', state.tabs.length <= 1)
+  host.classList.toggle('multi', !!t && panesOf(t.root).length > 1)
   if (t) host.append(renderNode(t.root))
   requestAnimationFrame(() => {
     if (!t) return
@@ -169,7 +172,7 @@ function dispatch(a: Action, paneId?: string) {
     case 'focusNext': state = focusNeighbor(state, 1); break
     case 'focusPrev': state = focusNeighbor(state, -1); break
     case 'prefs': showPrefs(); return
-    case 'copy': { const s = act && panes.get(act)?.term.getSelection(); if (s) void navigator.clipboard.writeText(s); return }
+    case 'copy': { const s = act && panes.get(act)?.term.getSelection(); if (s) void navigator.clipboard.writeText(s); else if (act) void api.write(act, '\x03'); return }
     case 'paste': if (act) void navigator.clipboard.readText().then((t) => panes.get(act)?.term.paste(t)); return
     case 'clear': { const t = act && panes.get(act)?.term; if (t) { t.clear(); if (act) void api.write(act, '\x0c') } return }
     case 'selectAll': act && panes.get(act)?.term.selectAll(); return
@@ -205,7 +208,6 @@ function showPrefs() {
   <label>Font size <input id="fs" type="number" value="${p.fontSize}"></label>
   <label>Shell <select id="sk">${['powershell', 'cmd'].map((k) => `<option ${p.shell.kind === k ? 'selected' : ''}>${k}</option>`).join('')}</select>
 </label>
-  <label>Cmd key (iTerm2 ⌘ shortcuts) acts as <select id="ck"><option value="alt" ${getCmdAs() === 'alt' ? 'selected' : ''}>Alt (key next to Space)</option><option value="ctrl" ${getCmdAs() === 'ctrl' ? 'selected' : ''}>Ctrl</option></select></label>
   <label>Import iTerm2 plist (XML, path) <input id="ip" size="50" placeholder="C:\\Users\\me\\iterm2.plist"><button id="imp">Import iTerm2 plist…</button></label>
   <button id="sv">Save</button><button id="cl">Close</button><div id="msg"></div>`
   const g = (i: string) => el.querySelector<HTMLInputElement>('#' + i)!
@@ -214,7 +216,6 @@ function showPrefs() {
     p.fontFamily = g('ff').value
     p.fontSize = Number(g('fs').value) || p.fontSize
     p.shell.kind = g('sk').value as Profile['shell']['kind']
-    localStorage.setItem('cmdAs', g('ck').value)
     rebuildKeys()
     await api.saveProfiles(profiles)
     panes.forEach((x) => { x.term.options.fontFamily = p.fontFamily; x.term.options.fontSize = p.fontSize; x.fit.fit() })

@@ -1,29 +1,20 @@
 // iTerm2 key bindings on Windows.
 //
-// iTerm2 profiles carry key mappings written for a Mac keyboard (Cmd, Option, Ctrl, Shift). On a PC the
-// physical key next to the space bar is Alt where the Mac has Cmd, so by default:
-//   Cmd -> Alt, Option -> Ctrl, Ctrl -> Ctrl, Shift -> Shift      (cmdAs = 'alt')
-// or, if you prefer Cmd on Ctrl:
-//   Cmd -> Ctrl, Option -> Alt                                      (cmdAs = 'ctrl')
-// When two bindings land on the same keys, the one that was already a plain Ctrl/Shift binding wins,
-// so the shell keeps the sequences iTerm2 sends for Ctrl combinations.
+// iTerm2 profiles carry key mappings written for a Mac keyboard (Cmd, Option, Ctrl, Shift). On Windows:
+//   Cmd -> Ctrl, Option -> Alt, Ctrl -> Ctrl, Shift -> Shift
+// so Cmd+T is Ctrl+T, Cmd+D is Ctrl+D, Option+Left is Alt+Left and so on.
+// A Cmd binding wins over a plain Ctrl binding on the same keys (Cmd+Left "line start" beats Ctrl+Left),
+// and Ctrl+C copies when text is selected and is Ctrl+C (SIGINT) otherwise.
 import type { Action } from './state'
 
 export interface KeyBinding { key: string; mods: string[]; action: number; text: string }
-export type CmdAs = 'alt' | 'ctrl'
 export type Resolved = { kind: 'app'; action: Action } | { kind: 'send'; data: string } | { kind: 'ignore' }
 export interface KeyEventLike { code: string; key?: string; ctrlKey: boolean; altKey: boolean; shiftKey: boolean }
 
-/** Windows modifier signature of an iTerm2 modifier set. */
-export function physicalMods(mods: string[], cmdAs: CmdAs): { ctrl: boolean; alt: boolean; shift: boolean } {
+/** Windows modifier signature of an iTerm2 modifier set: Cmd and Ctrl share Ctrl, Option is Alt. */
+export function physicalMods(mods: string[]): { ctrl: boolean; alt: boolean; shift: boolean } {
   const has = (m: string) => mods.includes(m)
-  const cmd = has('cmd')
-  const opt = has('opt')
-  return {
-    ctrl: has('ctrl') || (cmdAs === 'alt' ? opt : cmd),
-    alt: cmdAs === 'alt' ? cmd : opt,
-    shift: has('shift'),
-  }
+  return { ctrl: has('ctrl') || has('cmd'), alt: has('opt'), shift: has('shift') }
 }
 
 export const sig = (m: { ctrl: boolean; alt: boolean; shift: boolean }, code: string) =>
@@ -86,21 +77,17 @@ export function fromITerm(action: number, text: string): Resolved | null {
 
 export type KeyTable = Map<string, Resolved>
 
-/** Builds the lookup table: defaults first, then the profile's bindings; native Ctrl/Shift bindings win collisions. */
-export function buildKeyTable(keys: KeyBinding[] | undefined, cmdAs: CmdAs): KeyTable {
+/** Builds the lookup table: defaults first, then the profile's bindings; Cmd bindings win over plain Ctrl ones. */
+export function buildKeyTable(keys: KeyBinding[] | undefined): KeyTable {
   const t: KeyTable = new Map()
-  for (const d of defaultBindings()) t.set(sig(physicalMods(d.mods, cmdAs), d.key), { kind: 'app', action: d.app })
-  const native: KeyBinding[] = []
-  for (const k of keys ?? []) {
+  for (const d of defaultBindings()) t.set(sig(physicalMods(d.mods), d.key), { kind: 'app', action: d.app })
+  const set = (k: KeyBinding) => {
     const r = fromITerm(k.action, k.text)
-    if (!r) continue
-    if (k.mods.includes('cmd') || k.mods.includes('opt')) t.set(sig(physicalMods(k.mods, cmdAs), k.key), r)
-    else native.push(k)
+    if (r) t.set(sig(physicalMods(k.mods), k.key), r)
   }
-  for (const k of native) {
-    const r = fromITerm(k.action, k.text)
-    if (r) t.set(sig(physicalMods(k.mods, cmdAs), k.key), r)
-  }
+  const list = keys ?? []
+  for (const k of list) if (!k.mods.includes('cmd')) set(k)
+  for (const k of list) if (k.mods.includes('cmd')) set(k)
   return t
 }
 
@@ -124,4 +111,3 @@ export function resolveKey(t: KeyTable, e: KeyEventLike): Resolved | null {
   return t.get(sig({ ctrl: e.ctrlKey, alt: e.altKey, shift: e.shiftKey }, codeOf(e))) ?? null
 }
 
-export const getCmdAs = (): CmdAs => (globalThis.localStorage?.getItem('cmdAs') === 'ctrl' ? 'ctrl' : 'alt')

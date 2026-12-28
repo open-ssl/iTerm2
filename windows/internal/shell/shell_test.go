@@ -67,6 +67,9 @@ func TestWriteInit(t *testing.T) {
 	if !strings.Contains(string(b), "function global:prompt") || !strings.HasPrefix(string(b), "\ufeff") {
 		t.Fatal("bad script")
 	}
+	if !strings.Contains(string(b), "$dir = '~'") {
+		t.Fatal("home directory must show ~")
+	}
 	if !strings.Contains(string(b), "-EditMode Emacs") {
 		t.Fatal("no readline setup")
 	}

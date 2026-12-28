@@ -14,9 +14,24 @@ $Out = 'dist-windows'
 if (Test-Path $Out) { Remove-Item -Recurse -Force $Out }
 New-Item -ItemType Directory $Out | Out-Null
 
+# Embed the icon, manifest and version into the exe (taskbar / Explorer icon).
+$vi = "$Out\versioninfo.json"
+$v = $Version.Split('.') + @('0', '0', '0')
+$ico = (Resolve-Path build\windows\icon.ico).Path -replace '\\', '/'
+$man = (Resolve-Path build\windows\app.manifest).Path -replace '\\', '/'
+@"
+{"FixedFileInfo":{"FileVersion":{"Major":$($v[0]),"Minor":$($v[1]),"Patch":$($v[2]),"Build":0},"ProductVersion":{"Major":$($v[0]),"Minor":$($v[1]),"Patch":$($v[2]),"Build":0}},
+"StringFileInfo":{"ProductName":"iTerm2","FileDescription":"iTerm2 for Windows","ProductVersion":"$Version","FileVersion":"$Version"},
+"IconPath":"$ico","ManifestPath":"$man"}
+"@ | Set-Content -Encoding ascii $vi
+$env:GOOS = 'windows'; $env:GOARCH = 'amd64'; $env:CGO_ENABLED = '0'
+go run github.com/josephspurrier/goversioninfo/cmd/goversioninfo@v1.4.1 -64 -o resource_windows_amd64.syso $vi
+if ($LASTEXITCODE) { Write-Host 'note: exe resources not embedded (goversioninfo failed)'; Remove-Item resource_windows_amd64.syso -ErrorAction SilentlyContinue }
+Remove-Item $vi -ErrorAction SilentlyContinue
 $env:GOOS = 'windows'; $env:GOARCH = 'amd64'; $env:CGO_ENABLED = '0'
 go build -tags production -trimpath -ldflags='-w -s -H windowsgui' -o "$Out\iTerm2.exe" .
 if ($LASTEXITCODE) { throw 'go build failed' }
+Remove-Item resource_windows_amd64.syso -ErrorAction SilentlyContinue
 Copy-Item build\windows\icon.ico "$Out\icon.ico"
 
 $nsis = Get-Command makensis -ErrorAction SilentlyContinue

@@ -11,6 +11,11 @@ import (
 //go:embed all:frontend/dist
 var assets embed.FS
 
+// icon is the window / taskbar icon (Wails falls back to it when the exe has no icon resource).
+//
+//go:embed icon.png
+var icon []byte
+
 func main() {
 	var app *application.App
 	emit := func(name string, data any) {
@@ -23,6 +28,7 @@ func main() {
 	term := newTerminal(emit)
 	app = application.New(application.Options{
 		Name:     "iTerm2",
+		Icon:     icon,
 		Services: []application.Service{application.NewService(term)},
 		Assets:   application.AssetOptions{Handler: application.AssetFileServerFS(assets)},
 	})

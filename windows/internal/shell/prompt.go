@@ -21,6 +21,7 @@ function global:prompt {
   $loc = (Get-Location).Path
   $dir = Split-Path -Leaf $loc
   if (-not $dir) { $dir = $loc }
+  if ($loc -eq $HOME) { $dir = '~' }  # zsh %c shows ~ in the home directory
   $color = if ($ok) { '1;32' } else { '1;31' }
   $git = ''
   if (Get-Command git -ErrorAction SilentlyContinue) {
